@@ -8,7 +8,6 @@ import QtQuick
 import QtQuick.Controls
 import Quickshell
 import Quickshell.Wayland
-import Quickshell.Hyprland
 import Quickshell.Widgets
 import Qt5Compat.GraphicalEffects
 import Quickshell.Io
@@ -17,37 +16,13 @@ Item {
     id: root
     property bool vertical: false
     property bool borderless: Config.options.bar.borderless
-    readonly property HyprlandMonitor monitor: Hyprland.monitorFor(root.QsWindow.window?.screen)
-    readonly property Toplevel activeWindow: ToplevelManager.activeToplevel
-    property int effectiveActiveWorkspaceId: 1
-    
-    Process {
-        id: kwinDesktopPollerInit
-        running: true
-        command: ["qdbus6", "org.kde.KWin", "/KWin", "currentDesktop"]
-        stdout: StdioCollector {
-            onStreamFinished: {
-                var val = parseInt(text.trim());
-                if (!isNaN(val)) effectiveActiveWorkspaceId = val;
-            }
-        }
-    }
-
-    // Listen to KWin's VirtualDesktopManager signals
-    Process {
-        id: kwinDesktopListener
-        running: true
-        command: ["dbus-monitor", "type='signal',interface='org.kde.KWin.VirtualDesktopManager',member='currentChanged'"]
-        stdout: StdioCollector {
-            waitForEnd: false
-            onDataChanged: {
-                kwinDesktopPollerInit.running = true;
-            }
-        }
-    }
-    readonly property int workspacesShown: Config.options.bar.workspaces.shown
+    readonly property int effectiveActiveWorkspaceId: KdeWindows.snapshot.current
+    readonly property int workspacesShown: Math.max(1, KdeWindows.snapshot.count || Config.options.bar.workspaces.shown)
     readonly property int workspaceGroup: Math.floor((effectiveActiveWorkspaceId - 1) / root.workspacesShown)
-    property list<bool> workspaceOccupied: []
+    readonly property var workspaceOccupied: {
+        const s = KdeWindows.snapshot
+        return Array.from({length: root.workspacesShown}, (_, i) => s.windows.some(w => w.workspace.id === i + 1))
+    }
     property int widgetPadding: 4
     property int workspaceButtonWidth: 26
     property real activeWorkspaceMargin: 2
@@ -81,29 +56,6 @@ Item {
         }
     }
 
-    // Function to update workspaceOccupied
-    function updateWorkspaceOccupied() {
-        workspaceOccupied = Array.from({ length: root.workspacesShown }, (_, i) => true)
-    }
-
-    // Occupied workspace updates
-    Component.onCompleted: updateWorkspaceOccupied()
-    Connections {
-        target: Hyprland.workspaces
-        function onValuesChanged() {
-            updateWorkspaceOccupied();
-        }
-    }
-    Connections {
-        target: Hyprland
-        function onFocusedWorkspaceChanged() {
-            updateWorkspaceOccupied();
-        }
-    }
-    onWorkspaceGroupChanged: {
-        updateWorkspaceOccupied();
-    }
-
     implicitWidth: root.vertical ? Appearance.sizes.verticalBarWidth : (root.workspaceButtonWidth * root.workspacesShown)
     implicitHeight: root.vertical ? (root.workspaceButtonWidth * root.workspacesShown) : Appearance.sizes.barHeight
 
@@ -116,16 +68,6 @@ Item {
                 Quickshell.execDetached(["qdbus6", "org.kde.KWin", "/KWin", "previousDesktop"]);
         }
         acceptedDevices: PointerDevice.Mouse | PointerDevice.TouchPad
-    }
-
-    MouseArea {
-        anchors.fill: parent
-        acceptedButtons: Qt.BackButton
-        onPressed: (event) => {
-            if (event.button === Qt.BackButton) {
-                Hyprland.dispatch(`hl.dsp.workspace.toggle_special("special")`);
-            } 
-        }
     }
 
     // Workspaces - background
@@ -146,8 +88,8 @@ Item {
                 implicitWidth: workspaceButtonWidth
                 implicitHeight: workspaceButtonWidth
                 radius: (width / 2)
-                property var previousOccupied: (workspaceOccupied[index-1] && !(!activeWindow?.activated && root.effectiveActiveWorkspaceId === index))
-                property var rightOccupied: (workspaceOccupied[index+1] && !(!activeWindow?.activated && root.effectiveActiveWorkspaceId === index+2))
+                property bool previousOccupied: index > 0 && root.workspaceOccupied[index-1]
+                property bool rightOccupied: index+1 < root.workspacesShown && root.workspaceOccupied[index+1]
                 property var radiusPrev: previousOccupied ? 0 : (width / 2)
                 property var radiusNext: rightOccupied ? 0 : (width / 2)
 
@@ -157,7 +99,7 @@ Item {
                 bottomRightRadius: radiusNext
                 
                 color: ColorUtils.transparentize(Appearance.m3colors.m3secondaryContainer, 0.4)
-                opacity: (workspaceOccupied[index] && !(!activeWindow?.activated && root.effectiveActiveWorkspaceId === index+1)) ? 1 : 0
+                opacity: root.workspaceOccupied[index] ? 1 : 0
 
                 Behavior on opacity {
                     animation: Appearance.animation.elementMove.numberAnimation.createObject(this)
@@ -230,7 +172,7 @@ Item {
                     id: workspaceButtonBackground
                     implicitWidth: workspaceButtonWidth
                     implicitHeight: workspaceButtonWidth
-                    property var biggestWindow: HyprlandData.biggestWindowForWorkspace(button.workspaceValue)
+                    property var biggestWindow: KdeWindows.snapshot.windows.find(w => w.workspace.id === button.workspaceValue) || null
                     property var mainAppIconSource: Quickshell.iconPath(AppSearch.guessIcon(biggestWindow?.class), "image-missing")
 
                     StyledText { // Workspace number text

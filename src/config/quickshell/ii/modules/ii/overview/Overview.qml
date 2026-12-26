@@ -14,7 +14,6 @@ import Quickshell.Hyprland
 Scope {
     id: overviewScope
     property bool dontAutoCancelSearch: false
-    property var kwinWindows: []
 
     Process {
         id: preCaptureProc
@@ -41,22 +40,6 @@ Scope {
         }
     }
 
-    Process {
-        id: kwinBridgeProcess
-        command: ["journalctl", "--user", "-u", "plasma-kwin_wayland", "-f", "-n", "0"]
-        running: true
-        stdout: SplitParser {
-            onRead: (line) => {
-                if (line.includes("QS_WINDOWS:")) {
-                    try {
-                        var jsonStr = line.split("QS_WINDOWS:")[1].trim();
-                        var parsed = JSON.parse(jsonStr);
-                        if (Array.isArray(parsed)) overviewScope.kwinWindows = parsed;
-                    } catch(e) {}
-                }
-            }
-        }
-    }
 
     PanelWindow {
         id: panelWindow

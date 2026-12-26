@@ -9,37 +9,15 @@ import QtQuick
 import QtQuick.Layouts
 import Quickshell
 import Quickshell.Wayland
-import Quickshell.Hyprland
 import Quickshell.Io
 
 Item {
     id: root
     required property var screen
-    readonly property HyprlandMonitor monitor: Hyprland.monitorFor(screen)
-    readonly property var toplevels: ToplevelManager.toplevels
-    property int effectiveActiveWorkspaceId: 1
-    
-    Process {
-        id: kwinDesktopPoller
-        running: false
-        command: ["qdbus6", "org.kde.KWin", "/KWin", "currentDesktop"]
-        stdout: StdioCollector {
-            onStreamFinished: {
-                var val = parseInt(text.trim());
-                if (!isNaN(val)) effectiveActiveWorkspaceId = val;
-            }
-        }
-    }
-
-    Timer {
-        interval: 200
-        running: true
-        repeat: true
-        onTriggered: kwinDesktopPoller.running = true
-    }
+    readonly property int effectiveActiveWorkspaceId: KdeWindows.snapshot.current
     readonly property int workspacesShown: Config.options.overview.rows * Config.options.overview.columns
     readonly property int workspaceGroup: Math.floor((effectiveActiveWorkspaceId - 1) / workspacesShown)
-    property var kwinWindows: overviewScope.kwinWindows
+    readonly property var kwinWindows: KdeWindows.snapshot.windows
 
     property bool monitorIsFocused: true
     property var windows: root.kwinWindows
@@ -165,6 +143,7 @@ Item {
                                 id: workspaceArea
                                 anchors.fill: parent
                                 acceptedButtons: Qt.LeftButton
+                                enabled: workspace.workspaceValue <= KdeWindows.snapshot.count
                                 onPressed: {
                                     if (root.draggingTargetWorkspace === -1) {
                                         GlobalStates.overviewOpen = false
@@ -214,30 +193,11 @@ Item {
                                             id: dragArea
                                             anchors.fill: parent
                                             hoverEnabled: true
-                                            acceptedButtons: Qt.LeftButton | Qt.MiddleButton
-                                            drag.target: parent
-                                            onPressed: (mouse) => {
-                                                root.draggingFromWorkspace = windowData?.workspace.id
-                                                window.pressed = true
-                                                window.Drag.active = true
-                                                window.Drag.source = window
-                                                window.Drag.hotSpot.x = mouse.x
-                                                window.Drag.hotSpot.y = mouse.y
-                                            }
-                                            onReleased: {
-                                                const targetWorkspace = root.draggingTargetWorkspace
-                                                window.pressed = false
-                                                window.Drag.active = false
-                                                root.draggingFromWorkspace = -1
-                                                if (targetWorkspace !== -1 && targetWorkspace !== windowData?.workspace.id) {
-                                                    Quickshell.execDetached(["bash", "-c",
-                                                        `qdbus6 org.kde.KWin /KWin org.kde.KWin.moveWindowToDesktop ` +
-                                                        `'${window.windowData?.internalId}' ${targetWorkspace} 2>/dev/null || true`
-                                                    ])
-                                                }
-                                            }
+                                            acceptedButtons: Qt.LeftButton
+                                            onContainsMouseChanged: window.hovered = containsMouse
                                             onClicked: (event) => {
                                                 if (event.button === Qt.LeftButton) {
+                                                    Quickshell.execDetached(["qdbus6", "org.kde.KWin", "/KWin", "setCurrentDesktop", String(workspace.workspaceValue)])
                                                     GlobalStates.overviewOpen = false
                                                     event.accepted = true
                                                 }

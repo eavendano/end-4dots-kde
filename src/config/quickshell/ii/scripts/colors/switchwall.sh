@@ -63,6 +63,9 @@ if [[ -f "$profile" ]]; then
         matugen "${source_args[@]}" -m dark -c "$tmp/config.toml"
         jq -e '[.background,.primary,.on_background] | all(test("^#[0-9a-fA-F]{6}$"))' "$tmp/colors.json" >/dev/null
         mv "$tmp/colors.json" "$out/colors.json"
+        if jq -e ".appearance.wallpaperTheming.enableQtApps == true" "$SHELL_CONFIG_FILE" >/dev/null; then
+            /usr/bin/python3 "$SCRIPT_DIR/kde_palette.py" "$out/colors.json" || echo "KDE palette failed; continuing" >&2
+        fi
         # Preserve Dark+ ANSI colors; import only the Material UI colors.
         if jq -e '.appearance.wallpaperTheming.enableTerminal == true' "$SHELL_CONFIG_FILE" >/dev/null; then
             if jq -er '

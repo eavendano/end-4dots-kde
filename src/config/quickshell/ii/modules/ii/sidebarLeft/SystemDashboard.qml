@@ -1,5 +1,6 @@
 import QtQuick
-import QtQuick.Window
+import qs
+import Quickshell
 import Quickshell.Io
 import qs.services
 import qs.modules.common
@@ -11,59 +12,57 @@ Flickable {
     contentWidth: width
     contentHeight: stack.height + 32
     boundsBehavior: Flickable.StopAtBounds
-    property var disk: []
-    property var gpu: []
+    property var metrics: ({})
+    readonly property var disk: metrics.disk ?? []
+    readonly property var gpu: metrics.gpu ?? []
+    property var gpuHistory: []
     function gib(kib) { return (kib / 1048576).toFixed(1) }
     function usage(used, total) { return gib(used) + " / " + gib(total) + " GiB" }
-
-    Process {
-        id: diskRead
-        command: ["df", "-k", "--output=size,used,avail", "/"]
-        stdout: StdioCollector {
-            onStreamFinished: {
-                const v = text.trim().split("\n").pop().trim().split(/\s+/).map(Number)
-                page.disk = v.length === 3 && v.every(Number.isFinite) && v[0] > 0 ? v : []
-            }
-        }
+    function temp(v) { return v == null ? "— °C" : Math.round(v) + " °C" }
+    function speed(v) {
+        if (v == null) return "—"
+        return v >= 1048576 ? (v/1048576).toFixed(1) + " MiB/s" : (v/1024).toFixed(1) + " KiB/s"
+    }
+    function pair(v, a, b) {
+        return a + " " + speed(v?.[0]) + "    ·    " + b + " " + speed(v?.[1])
     }
     Process {
-        id: gpuRead
-        command: ["sh", "-c", "command -v nvidia-smi >/dev/null && nvidia-smi -i 0 --query-gpu=utilization.gpu,temperature.gpu,memory.used,memory.total --format=csv,noheader,nounits"]
-        stdout: StdioCollector {
-            onStreamFinished: {
-                const v = text.trim().split(",").map(Number)
-                page.gpu = v.length === 4 && v.every(Number.isFinite) && v[3] > 0 ? v : []
+        command: ["python3", Quickshell.shellPath("scripts/eavendano/metrics.py")]
+        running: page.visible && GlobalStates.sidebarLeftOpen
+        stdout: SplitParser {
+            onRead: (line) => {
+                try {
+                    page.metrics = JSON.parse(line)
+                    if (page.gpu[0] != null)
+                        page.gpuHistory = [...page.gpuHistory, page.gpu[0]/100].slice(-60)
+                } catch (error) { console.warn("II metrics", error) }
             }
         }
-    }
-    Timer {
-        running: page.visible && page.Window.window?.visible === true
-        triggeredOnStart: true
-        repeat: true
-        interval: 30000
-        onTriggered: diskRead.running = true
-    }
-    Timer {
-        running: page.visible && page.Window.window?.visible === true
-        triggeredOnStart: true
-        repeat: true
-        interval: 5000
-        onTriggered: gpuRead.running = true
     }
 
     component Metric: Rectangle {
         id: card
         property string label
         property string detail
-        property real fraction
+        property real fraction: -1
+        property string symbol
+        property string extra
+        property color tint: Appearance.colors.colPrimary
         property var samples: []
-        property color accent: Appearance.colors.colPrimary
+        property color accent: fraction > 0.85 ? Appearance.m3colors.m3error : tint
         width: parent.width
-        height: chart.visible ? 144 : 96
+        height: (chart.visible ? 134 : 86) + (extra.length ? 22 : 0)
         color: Appearance.colors.colLayer2
         radius: Appearance.rounding.normal
+        MaterialSymbol {
+            x: 14
+            y: 12
+            text: card.symbol
+            iconSize: 22
+            color: card.accent
+        }
         StyledText {
-            x: 16
+            x: 44
             y: 13
             text: card.label
             font.bold: true
@@ -74,7 +73,7 @@ Flickable {
             anchors.right: parent.right
             anchors.rightMargin: 16
             y: 12
-            text: card.fraction < 0 ? "—" : Math.round(card.fraction * 100) + "%"
+            text: card.fraction < 0 ? "" : Math.round(card.fraction * 100) + "%"
             color: card.accent
             font.pixelSize: 20
         }
@@ -86,10 +85,18 @@ Flickable {
             text: card.detail
             color: Appearance.colors.colSubtext
         }
+        StyledText {
+            x: 16
+            y: 62
+            width: parent.width - 32
+            elide: Text.ElideRight
+            text: card.extra
+            color: Appearance.colors.colSubtext
+        }
         Canvas {
             id: chart
             x: 16
-            y: 70
+            y: card.extra.length ? 88 : 66
             width: parent.width - 32
             height: 42
             visible: dataPoints.length > 1
@@ -111,11 +118,20 @@ Flickable {
                     else ctx.lineTo(px, py)
                 }
                 ctx.stroke()
+                ctx.lineTo(width, height)
+                ctx.lineTo(0, height)
+                ctx.closePath()
+                const gradient = ctx.createLinearGradient(0, 0, 0, height)
+                gradient.addColorStop(0, Qt.rgba(ink.r, ink.g, ink.b, 0.5))
+                gradient.addColorStop(1, Qt.rgba(ink.r, ink.g, ink.b, 0.02))
+                ctx.fillStyle = gradient
+                ctx.fill()
             }
         }
         Rectangle {
             anchors.bottom: parent.bottom
-            anchors.bottomMargin: 16
+            anchors.bottomMargin: 11
+            visible: card.fraction >= 0
             x: 16
             width: parent.width - 32
             height: 6
@@ -138,34 +154,92 @@ Flickable {
         spacing: 12
         Metric {
             label: "CPU"
-            detail: "Uso del procesador"
+            symbol: "memory"
+            detail: page.temp(page.metrics.cpuTemp) + "   ·   " + (page.metrics.ghz ? page.metrics.ghz.toFixed(2) + " GHz promedio" : "Frecuencia no disponible")
             fraction: ResourceUsage.cpuUsage
             samples: ResourceUsage.cpuUsageHistory
         }
         Metric {
             label: "RAM"
-            detail: page.usage(ResourceUsage.memoryUsed, ResourceUsage.memoryTotal)
+            symbol: "memory_alt"
+            detail: page.usage(ResourceUsage.memoryUsed, ResourceUsage.memoryTotal) + "   ·   " + page.gib(ResourceUsage.memoryFree) + " GiB disponibles"
             fraction: ResourceUsage.memoryUsedPercentage
             samples: ResourceUsage.memoryUsageHistory
-            accent: Appearance.m3colors.m3secondary
+            tint: Appearance.m3colors.m3secondary
         }
         Metric {
             label: "RTX 3090"
-            detail: page.gpu.length ? page.gpu[1] + " °C   ·   VRAM " + page.usage(page.gpu[2]*1024, page.gpu[3]*1024) : "Sin datos de nvidia-smi"
-            fraction: page.gpu.length ? page.gpu[0]/100 : -1
+            symbol: "developer_board"
+            detail: page.gpu.length ? page.temp(page.gpu[1]) + "   ·   " + (page.gpu[4] == null ? "Potencia no disponible" : Math.round(page.gpu[4]) + " W") : "Sin datos de nvidia-smi"
+            fraction: page.gpu[0] == null ? -1 : page.gpu[0]/100
+            samples: page.gpuHistory
         }
         Metric {
-            label: "Almacenamiento"
-            detail: page.disk.length ? "Btrfs   ·   " + page.gib(page.disk[2]) + " GiB libres de " + page.gib(page.disk[0]) : "Sin datos"
+            label: "VRAM"
+            symbol: "view_in_ar"
+            visible: page.gpu[2] != null && page.gpu[3] > 0
+            detail: visible ? page.usage(page.gpu[2]*1024, page.gpu[3]*1024) : ""
+            fraction: visible ? page.gpu[2]/page.gpu[3] : -1
+            tint: Appearance.m3colors.m3secondary
+        }
+        Metric {
+            label: "NVMe · Btrfs"
+            symbol: "storage"
+            detail: page.disk.length ? page.gib(page.disk[2]) + " GiB libres de " + page.gib(page.disk[0]) + "   ·   " + page.temp(page.metrics.nvmeTemp) : "Consultando disco…"
+            extra: page.pair(page.metrics.io, "Lectura", "Escritura")
             fraction: page.disk.length ? page.disk[1]/page.disk[0] : -1
         }
         Metric {
+            label: "Red"
+            symbol: "swap_vert"
+            detail: page.pair(page.metrics.net, "↓", "↑")
+        }
+        Metric {
             label: "Swap"
-            detail: ResourceUsage.swapTotal ? page.usage(ResourceUsage.swapUsed, ResourceUsage.swapTotal) : "Desactivada"
+            symbol: "swap_horiz"
+            detail: page.usage(ResourceUsage.swapUsed, ResourceUsage.swapTotal)
             fraction: ResourceUsage.swapUsedPercentage
             samples: ResourceUsage.swapUsageHistory
-            visible: ResourceUsage.swapTotal > 0
-            accent: Appearance.m3colors.m3secondary
+            visible: ResourceUsage.swapUsedPercentage >= 0.005
+        }
+        Rectangle {
+            width: stack.width
+            height: rows.height + 32
+            radius: Appearance.rounding.normal
+            color: Appearance.colors.colLayer2
+            Column {
+                id: rows
+                x: 16
+                y: 16
+                width: parent.width - 32
+                spacing: 10
+                StyledText {
+                    text: "5 procesos con mayor RAM · RSS"
+                    font.bold: true
+                    color: Appearance.colors.colOnLayer0
+                }
+                Repeater {
+                    model: page.metrics.top ?? []
+                    delegate: Item {
+                        id: entry
+                        required property var modelData
+                        width: rows.width
+                        height: 22
+                        StyledText {
+                            width: parent.width - 110
+                            textFormat: Text.PlainText
+                            elide: Text.ElideRight
+                            text: entry.modelData[1] + "  ·  " + entry.modelData[2]
+                            color: Appearance.colors.colSubtext
+                        }
+                        StyledText {
+                            anchors.right: parent.right
+                            text: Math.round(entry.modelData[0]/1024) + " MiB"
+                            color: Appearance.colors.colPrimary
+                        }
+                    }
+                }
+            }
         }
     }
 }

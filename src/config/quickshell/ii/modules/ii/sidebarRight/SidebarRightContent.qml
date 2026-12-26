@@ -96,6 +96,88 @@ Item {
                 }
             }
 
+            Rectangle {
+                id: weatherCard
+                Layout.fillWidth: true
+                Layout.preferredHeight: 72
+                radius: Appearance.rounding.normal
+                color: weatherMouse.containsMouse ? Appearance.colors.colLayer2 : Appearance.colors.colLayer1
+                MaterialSymbol {
+                    x: 14
+                    anchors.verticalCenter: parent.verticalCenter
+                    text: "partly_cloudy_day"
+                    iconSize: 28
+                    color: Appearance.colors.colPrimary
+                }
+                Loader {
+                    id: climate
+                    x: 54
+                    width: parent.width - 70
+                    anchors.verticalCenter: parent.verticalCenter
+                    active: Config.options.bar.weather.enable
+                    source: "ClimateCard.qml"
+                }
+                StyledText {
+                    x: 54
+                    width: parent.width - 70
+                    anchors.verticalCenter: parent.verticalCenter
+                    visible: climate.status !== Loader.Ready
+                    color: Appearance.colors.colOnLayer0
+                    text: climate.status === Loader.Error ? "Clima no disponible" : "Activar clima de II · wttr.in"
+                }
+                MouseArea {
+                    id: weatherMouse
+                    anchors.fill: parent
+                    hoverEnabled: true
+                    cursorShape: Qt.PointingHandCursor
+                    onClicked: {
+                        if (climate.item) climate.item.refreshWeather()
+                        else climate.active = true
+                    }
+                }
+            }
+
+            RowLayout {
+                Layout.fillWidth: true
+                spacing: 8
+                Repeater {
+                    model: 2
+                    delegate: Rectangle {
+                        id: audioTile
+                        required property int index
+                        Layout.fillWidth: true
+                        Layout.preferredHeight: 44
+                        radius: 22
+                        color: audioMouse.containsMouse ? Appearance.colors.colLayer2 : Appearance.colors.colLayer1
+                        Row {
+                            anchors.centerIn: parent
+                            spacing: 7
+                            MaterialSymbol {
+                                anchors.verticalCenter: parent.verticalCenter
+                                iconSize: 20
+                                color: Appearance.colors.colPrimary
+                                text: audioTile.index === 0 ? "equalizer" : "mic"
+                            }
+                            StyledText {
+                                anchors.verticalCenter: parent.verticalCenter
+                                color: Appearance.colors.colOnLayer0
+                                text: audioTile.index === 0 ? "Mezclador" : "Micrófono"
+                            }
+                        }
+                        MouseArea {
+                            id: audioMouse
+                            anchors.fill: parent
+                            hoverEnabled: true
+                            cursorShape: Qt.PointingHandCursor
+                            onClicked: {
+                                if (audioTile.index === 0) root.showAudioOutputDialog = true
+                                else root.showAudioInputDialog = true
+                            }
+                        }
+                    }
+                }
+            }
+
             CenterWidgetGroup {
                 Layout.alignment: Qt.AlignHCenter
                 Layout.fillHeight: true

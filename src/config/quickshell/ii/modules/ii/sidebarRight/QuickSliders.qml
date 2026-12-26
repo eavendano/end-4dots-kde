@@ -69,7 +69,7 @@ Rectangle {
                 right: parent.right
             }
             visible: active
-            active: Config.options.sidebar.quickSliders.showVolume
+            active: Config.options.sidebar.quickSliders.showVolume && !!Audio.sink?.audio
             sourceComponent: QuickSlider {
                 materialSymbol: "volume_up"
                 value: Audio.sink.audio.volume

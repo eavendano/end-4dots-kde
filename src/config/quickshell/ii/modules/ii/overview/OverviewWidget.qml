@@ -13,6 +13,7 @@ import Quickshell.Io
 
 Item {
     id: root
+    property alias blurSurface: overviewBackground
     required property var screen
     readonly property int effectiveActiveWorkspaceId: KdeWindows.snapshot.current
     readonly property int workspacesShown: Config.options.overview.rows * Config.options.overview.columns

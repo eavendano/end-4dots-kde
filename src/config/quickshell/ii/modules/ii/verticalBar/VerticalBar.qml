@@ -30,6 +30,11 @@ Scope {
             required property ShellScreen modelData
             component: PanelWindow { // Bar window
                 id: barRoot
+                BackgroundEffect.blurRegion: Config.options.appearance.transparency.enable && Config.options.bar.showBackground && (!Config.options.bar.autoHide.enable || barRoot.mustShow) ? nativeBlur : null
+                readonly property Region nativeBlur: Region {
+                    item: barContent.blurSurface
+                    radius: Math.max(0, barContent.blurSurface.radius)
+                }
                 screen: barLoader.modelData
 
                 property var brightnessMonitor: Brightness.getMonitorForScreen(barLoader.modelData)

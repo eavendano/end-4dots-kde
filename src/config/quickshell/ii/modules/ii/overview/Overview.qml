@@ -43,6 +43,15 @@ Scope {
 
     PanelWindow {
         id: panelWindow
+        BackgroundEffect.blurRegion: Config.options.appearance.transparency.enable && GlobalStates.overviewOpen ? nativeBlur : null
+        readonly property Region nativeBlur: Region {
+            item: searchWidget.blurSurface
+            radius: Math.max(0, searchWidget.blurSurface.radius)
+            Region {
+                item: overviewLoader.item?.visible ? overviewLoader.item.blurSurface : null
+                radius: Math.max(0, overviewLoader.item?.blurSurface?.radius ?? 0)
+            }
+        }
         property string searchingText: ""
         readonly property HyprlandMonitor monitor: Hyprland.monitorFor(panelWindow.screen)
         property bool monitorIsFocused: (Hyprland.focusedMonitor?.id == monitor?.id)

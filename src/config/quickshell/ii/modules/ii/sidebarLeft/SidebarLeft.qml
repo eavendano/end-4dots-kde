@@ -86,6 +86,11 @@ Scope { // Scope
         
         sourceComponent: PanelWindow { // Window
             id: panelWindow
+            BackgroundEffect.blurRegion: Config.options.appearance.transparency.enable ? nativeBlur : null
+            readonly property Region nativeBlur: Region {
+                item: sidebarLeftBackground
+                radius: Math.max(0, sidebarLeftBackground.radius)
+            }
             visible: GlobalStates.sidebarLeftOpen
             
             property bool extend: false
@@ -175,6 +180,11 @@ Scope { // Scope
 
         sourceComponent: FloatingWindow {
             id: detachedSidebarRoot
+            BackgroundEffect.blurRegion: Config.options.appearance.transparency.enable ? nativeBlur : null
+            readonly property Region nativeBlur: Region {
+                item: detachedSidebarBackground
+                radius: Math.max(0, detachedSidebarBackground.radius)
+            }
             property var contentParent: detachedSidebarBackground
             color: "transparent"
 

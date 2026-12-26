@@ -12,6 +12,7 @@ import qs.modules.ii.bar as Bar
 
 Item { // Bar content region
     id: root
+    property alias blurSurface: barBackground
 
     property var screen: root.QsWindow.window?.screen
     property var brightnessMonitor: Brightness.getMonitorForScreen(screen)

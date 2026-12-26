@@ -14,6 +14,7 @@ import qs.modules.common.functions
 
 Item { // Wrapper
     id: root
+    property alias blurSurface: searchWidgetContent
 
     readonly property string xdgConfigHome: Directories.config
     readonly property int typingDebounceInterval: 200

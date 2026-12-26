@@ -13,6 +13,11 @@ Scope {
 
     PanelWindow {
         id: panelWindow
+        BackgroundEffect.blurRegion: Config.options.appearance.transparency.enable && sidebarContentLoader.active ? nativeBlur : null
+        readonly property Region nativeBlur: Region {
+            item: sidebarContentLoader
+            radius: Math.max(0, Appearance.rounding.screenRounding - Appearance.sizes.hyprlandGapsOut + 1)
+        }
         visible: GlobalStates.sidebarRightOpen
 
         function hide() {

@@ -1,0 +1,163 @@
+#!/usr/bin/env python3
+"""Follow Plasma wallpaper changes without replacing the Plasma desktop."""
+import json
+import tempfile
+import os
+from pathlib import Path
+import re
+import subprocess as sp
+import sys
+import time
+from urllib.parse import urlsplit, unquote
+
+ROOT = Path(__file__).resolve().parents[1]
+SWITCH = ROOT / 'config/quickshell/ii/scripts/colors/switchwall.sh'
+PROFILE = ROOT / 'config/matugen/config-kde.toml'
+CONFIG = Path(os.getenv('XDG_CONFIG_HOME') or Path.home()/'.config') / 'illogical-impulse/config.json'
+SCREEN = os.getenv('II_SCREEN', '0')
+LOCK = ['--file', 'kscreenlockerrc', '--group', 'Greeter']
+IMAGE = LOCK + ['--group', 'Wallpaper', '--group', 'org.kde.image', '--group', 'General']
+
+
+def run(*args):
+    return sp.check_output(args, text=True, timeout=10).strip()
+
+
+def resolve_image(value):
+    value = value.strip()
+    if value.startswith('file:'):
+        uri = urlsplit(value)
+        if uri.netloc not in ('', 'localhost'):
+            raise ValueError('Fondo remoto no admitido')
+        value = unquote(uri.path)
+    path = Path(value)
+    if not path.is_absolute():
+        raise ValueError('El plugin no expone una imagen local')
+    if path.is_dir():
+        for folder in ('images_dark', 'images'):
+            choices = []
+            for f in (path/'contents'/folder).glob('*'):
+                m = re.fullmatch(r'(\d+)x(\d+)\.(png|jpg|jpeg|webp|avif|jxl)', f.name, re.I)
+                if m and f.is_file():
+                    choices.append((abs(int(m[1])-2560)+abs(int(m[2])-1440), str(f)))
+            if choices:
+                path = Path(min(choices)[1])
+                break
+    if not path.is_file() or not path.stat().st_size:
+        raise ValueError('Imagen local no disponible')
+    return path
+
+
+POTD = Path(os.getenv('XDG_CACHE_HOME') or Path.home()/'.cache')/'plasma_engine_potd'
+COPIES = Path(os.getenv('XDG_STATE_HOME') or Path.home()/'.local/state')/'ii-wallpaper-sync'
+
+
+def bing_image():
+    images = []
+    for f in POTD.glob('bing*'):
+        if f.name.endswith('.json') or not f.is_file() or f.is_symlink():
+            continue
+        if f.name != 'bing' and not f.name.startswith(('bing:', 'bing.')):
+            continue
+        with f.open('rb') as stream:
+            if stream.read(3) != bytes.fromhex('ffd8ff'):
+                continue
+        images.append(f)
+    if not images:
+        raise ValueError('Esperando la foto de Bing en ' + str(POTD))
+    return max(images, key=lambda f: f.stat().st_mtime_ns)
+
+
+def snapshot(path):
+    # Keep two independent slots so an in-progress update cannot replace
+    # the file still used by the current lock screen.
+    data = path.read_bytes()
+    if not data.startswith(bytes.fromhex('ffd8ff')) or not data.endswith(bytes.fromhex('ffd9')):
+        raise ValueError('JPEG de Bing incompleto')
+    COPIES.mkdir(mode=0o700, parents=True, exist_ok=True)
+    old = json.loads(CONFIG.read_text()).get('background', {}).get('wallpaperPath')
+    a, b = COPIES/'bing-a.jpg', COPIES/'bing-b.jpg'
+    if old in (str(a), str(b)) and Path(old).is_file() and Path(old).read_bytes() == data:
+        return Path(old)
+    dest = b if old == str(a) else a
+    with tempfile.NamedTemporaryFile(dir=COPIES, delete=False) as tmp:
+        tmp.write(data)
+    os.replace(tmp.name, dest)
+    return dest
+
+
+def wallpaper():
+    info = run('qdbus6', 'org.kde.plasmashell', '/PlasmaShell',
+               'org.kde.PlasmaShell.wallpaper', SCREEN)
+    fields = dict(line.split(': ', 1) for line in info.splitlines() if ': ' in line)
+    if fields.get('wallpaperPlugin') == 'org.kde.potd':
+        if fields.get('Provider') == 'bing':
+            return bing_image()
+        raise ValueError('Proveedor distinto de Bing')
+    match = re.search(r'^\s*Image:[ \t]*(.+)$', info, re.M)
+    if not match:
+        raise ValueError('Plasma no devolvió Image para la pantalla ' + SCREEN)
+    return resolve_image(match[1])
+
+
+def fingerprint(path):
+    st = path.stat()
+    return str(path), st.st_ino, st.st_size, st.st_mtime_ns
+
+
+def set_lock(path):
+    if os.getenv('II_SYNC_LOCK', '1') != '1':
+        return
+    plugin = run('kreadconfig6', *LOCK, '--key', 'WallpaperPlugin', '--default', 'org.kde.image')
+    if plugin != 'org.kde.image':
+        print('Se conserva el plugin de bloqueo ' + plugin, flush=True)
+        return
+    for key in ('Image', 'PreviewImage'):
+        run('kwriteconfig6', *IMAGE, '--key', key, path.as_uri())
+
+
+def apply(path):
+    if not SWITCH.is_file() or not PROFILE.is_file():
+        raise ValueError('Falta switchwall.sh o config-kde.toml en el fork')
+    cfg = json.loads(CONFIG.read_text())
+    if cfg['appearance']['wallpaperTheming'].get('enableAppsAndShell') is False:
+        raise ValueError('Material You desactivado en II')
+    result = sp.run(['bash', str(SWITCH), '--image', str(path)], timeout=90,
+                    stderr=sp.PIPE, text=True)
+    if result.stderr:
+        print(result.stderr.strip(), file=sys.stderr)
+    if result.returncode or 'KDE palette failed' in result.stderr or 'incomplete palette' in result.stderr:
+        raise ValueError('No se pudo completar la paleta')
+    set_lock(path)
+    print('Paleta aplicada · ' + str(path), flush=True)
+
+
+def main():
+    if sys.argv[1:] == ['--check']:
+        try:
+            print(wallpaper())
+        except (ValueError, OSError, sp.SubprocessError) as exc:
+            sys.exit(str(exc))
+        return
+    last = error = None
+    while True:
+        delay = 5
+        try:
+            path = wallpaper()
+            current = fingerprint(path)
+            if current != last:
+                time.sleep(0.8)
+                if current == fingerprint(path):
+                    apply(snapshot(path) if path.parent == POTD else path)
+                    last = current
+            error = None
+        except (OSError, ValueError, KeyError, sp.SubprocessError) as exc:
+            if str(exc) != error:
+                print('Sincronización pendiente:', exc, file=sys.stderr)
+            error = str(exc)
+            delay = 20
+        time.sleep(delay)
+
+
+if __name__ == '__main__':
+    main()

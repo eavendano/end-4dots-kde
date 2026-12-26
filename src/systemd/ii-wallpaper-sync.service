@@ -1,0 +1,15 @@
+[Unit]
+Description=Material You desde el fondo de KDE Plasma
+PartOf=graphical-session.target
+After=plasma-plasmashell.service
+
+[Service]
+Type=simple
+ExecStart=/usr/bin/python3 %h/end-4dots-kde/src/bin/ii-wallpaper-sync
+Restart=on-failure
+RestartSec=15
+Environment=II_SCREEN=0
+Environment=II_SYNC_LOCK=1
+
+[Install]
+WantedBy=graphical-session.target

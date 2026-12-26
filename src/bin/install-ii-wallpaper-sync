@@ -1,0 +1,16 @@
+#!/usr/bin/env bash
+set -euo pipefail
+cd "$HOME/end-4dots-kde"
+cfg="${XDG_CONFIG_HOME:-$HOME/.config}"
+for app in qdbus6 kreadconfig6 kwriteconfig6 matugen jq flock plasma-apply-colorscheme; do
+    command -v "$app" >/dev/null || { echo "Falta $app" >&2; exit 1; }
+done
+/usr/bin/python3 src/bin/ii-wallpaper-sync --check
+backup=$(mktemp -d "$HOME/Backups-ii-wallpaper.XXXXXXXX")
+cp "$cfg/illogical-impulse/config.json" "$backup/"
+if [[ -f "$cfg/kscreenlockerrc" ]]; then cp "$cfg/kscreenlockerrc" "$backup/"; fi
+kreadconfig6 --file kdeglobals --group General --key ColorScheme > "$backup/scheme.txt"
+echo "Respaldo: $backup"
+install -Dm644 src/systemd/ii-wallpaper-sync.service "$cfg/systemd/user/ii-wallpaper-sync.service"
+systemctl --user daemon-reload
+systemctl --user enable --now ii-wallpaper-sync.service

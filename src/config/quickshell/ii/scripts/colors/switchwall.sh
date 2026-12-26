@@ -47,7 +47,7 @@ if [[ -f "$profile" ]]; then
         fi
         img="${img#file://}"
         [[ -f "$img" ]] || { echo "Wallpaper not found: $img" >&2; exit 1; }
-        source_args=(image "$img")
+        source_args=(image "$img" --prefer saturation)
     fi
     tmp=$(mktemp -d "$out/.ii-theme.XXXXXXXX")
     cfg=""

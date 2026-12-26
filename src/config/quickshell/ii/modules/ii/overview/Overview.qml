@@ -53,8 +53,8 @@ Scope {
             }
         }
         property string searchingText: ""
-        readonly property HyprlandMonitor monitor: Hyprland.monitorFor(panelWindow.screen)
-        property bool monitorIsFocused: (Hyprland.focusedMonitor?.id == monitor?.id)
+        readonly property HyprlandMonitor monitor: Quickshell.env("HYPRLAND_INSTANCE_SIGNATURE") ? Hyprland.monitorFor(panelWindow.screen) : null
+        property bool monitorIsFocused: !Quickshell.env("HYPRLAND_INSTANCE_SIGNATURE") || (Hyprland.focusedMonitor?.id == monitor?.id)
         visible: GlobalStates.overviewOpen
 
         WlrLayershell.namespace: "quickshell:overview"

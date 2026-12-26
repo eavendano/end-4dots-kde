@@ -88,7 +88,7 @@ Singleton {
     }
 
     Connections {
-        target: Hyprland
+        target: Quickshell.env("HYPRLAND_INSTANCE_SIGNATURE") ? Hyprland : null
 
         function onRawEvent(event) {
             // console.log("Hyprland raw event:", event.name);

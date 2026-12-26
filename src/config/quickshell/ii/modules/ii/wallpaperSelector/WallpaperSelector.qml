@@ -19,8 +19,8 @@ Scope {
 
         sourceComponent: PanelWindow {
             id: panelWindow
-            readonly property HyprlandMonitor monitor: Hyprland.monitorFor(panelWindow.screen)
-            property bool monitorIsFocused: (Hyprland.focusedMonitor?.id == monitor?.id)
+            readonly property HyprlandMonitor monitor: Quickshell.env("HYPRLAND_INSTANCE_SIGNATURE") ? Hyprland.monitorFor(panelWindow.screen) : null
+            property bool monitorIsFocused: !Quickshell.env("HYPRLAND_INSTANCE_SIGNATURE") || (Hyprland.focusedMonitor?.id == monitor?.id)
 
             exclusionMode: ExclusionMode.Ignore
             WlrLayershell.namespace: "quickshell:wallpaperSelector"

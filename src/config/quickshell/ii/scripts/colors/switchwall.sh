@@ -63,6 +63,26 @@ if [[ -f "$profile" ]]; then
         matugen "${source_args[@]}" -m dark -c "$tmp/config.toml"
         jq -e '[.background,.primary,.on_background] | all(test("^#[0-9a-fA-F]{6}$"))' "$tmp/colors.json" >/dev/null
         mv "$tmp/colors.json" "$out/colors.json"
+        # Preserve Dark+ ANSI colors; import only the Material UI colors.
+        if jq -e '.appearance.wallpaperTheming.enableTerminal == true' "$SHELL_CONFIG_FILE" >/dev/null; then
+            if jq -er '
+                select([.background,.on_background,.primary,.on_primary,.primary_container,.on_primary_container]
+                    | all(type == "string" and test("^#[0-9a-fA-F]{6}$"))) |
+                "background = \(.background)",
+                "foreground = \(.on_background)",
+                "cursor-color = \(.primary)",
+                "cursor-text = \(.on_primary)",
+                "selection-background = \(.primary_container)",
+                "selection-foreground = \(.on_primary_container)"
+            ' "$out/colors.json" > "$tmp/ghostty.conf"; then
+                mv "$tmp/ghostty.conf" "$out/ghostty.conf"
+                if grep -qF '/generated/ghostty.conf' "$XDG_CONFIG_HOME/ghostty/config" 2>/dev/null; then
+                    pkill -USR2 --require-handler -u "$UID" -x ghostty 2>/dev/null || true
+                fi
+            else
+                echo "Ghostty: incomplete palette, retaining previous colors" >&2
+            fi
+        fi
     fi
     if [[ -n "$cfg" ]]; then
         mv "$cfg" "$SHELL_CONFIG_FILE"

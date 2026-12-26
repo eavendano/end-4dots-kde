@@ -1,0 +1,16 @@
+[Script-krohnkite]
+binaryTreeLayoutEnabled=false
+cascadeLayoutEnabled=false
+ignoreClass=quickshell:sidebarLeft,quickshell:sidebarRight,quickshell,qs
+monocleLayoutEnabled=false
+quarterLayoutEnabled=false
+screenGapBetween=8
+screenGapBottom=10
+screenGapLeft=10
+screenGapRight=10
+screenGapTop=10
+spreadLayoutEnabled=false
+stackedLayoutEnabled=false
+stairLayoutEnabled=false
+tiledWindowsLayer=1
+

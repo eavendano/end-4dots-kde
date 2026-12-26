@@ -18,7 +18,7 @@ Singleton {
     Connections {
         target: Config
         function onReadyChanged() {
-            if (Config.ready) checkConflictsProc.running = true
+            if (Config.ready && !(Quickshell.env("XDG_CURRENT_DESKTOP") || "").includes("KDE")) checkConflictsProc.running = true
         }
     }
 

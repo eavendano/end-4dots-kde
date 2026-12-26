@@ -36,7 +36,7 @@ Singleton {
             root.daemonRunning = (exitCode === 0);
             if (!root.daemonRunning) {
                 // Attempt to start via wrapper (uses NOPASSWD sudo)
-                startDaemonProc.running = true;
+                // Disabled automatic ydotoold startup on CachyOS
             }
         }
     }

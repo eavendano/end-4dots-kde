@@ -71,7 +71,53 @@ Item { // Bar content region
                 Layout.alignment: Qt.AlignHCenter
                 Layout.topMargin: (Appearance.sizes.baseVerticalBarWidth - implicitWidth) / 2 + Appearance.sizes.hyprlandGapsOut
                 colBackground: barTopSectionMouseArea.hovered ? Appearance.colors.colLayer1Hover : ColorUtils.transparentize(Appearance.colors.colLayer1Hover, 1)
+	    }
+
+	    Rectangle {
+    		Layout.alignment: Qt.AlignHCenter
+    		implicitWidth: 36
+    		implicitHeight: 36
+    		radius: 12
+
+    color: launcherMouse.containsMouse
+        ? Appearance.colors.colLayer1Hover
+        : "transparent"
+
+    Behavior on color {
+        ColorAnimation { duration: 150 }
+    }
+
+    Image {
+        anchors.centerIn: parent
+        width: 25
+        height: 25
+        source: "file:///usr/share/icons/cachyos.svg"
+        fillMode: Image.PreserveAspectFit
+        smooth: true
+
+        scale: launcherMouse.containsMouse ? 1.15 : 1
+
+        Behavior on scale {
+            NumberAnimation {
+                duration: 150
+                easing.type: Easing.OutCubic
             }
+        }
+    }
+
+    MouseArea {
+        id: launcherMouse
+        anchors.fill: parent
+        hoverEnabled: true
+        cursorShape: Qt.PointingHandCursor
+        acceptedButtons: Qt.LeftButton
+
+        onClicked: {
+            GlobalStates.overviewOpen = !GlobalStates.overviewOpen;
+        }
+    }
+}
+
 
             Item {
                 Layout.fillHeight: true

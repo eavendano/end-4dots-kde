@@ -90,29 +90,44 @@ Scope {
         }
     }
 
-    GlobalShortcut {
-        name: "regionScreenshot"
-        description: "Takes a screenshot of the selected region"
-        onPressed: root.screenshot()
+    LazyLoader {
+        active: !!Quickshell.env("HYPRLAND_INSTANCE_SIGNATURE")
+        component: GlobalShortcut {
+            name: "regionScreenshot"
+            description: "Takes a screenshot of the selected region"
+            onPressed: root.screenshot()
+        }
     }
-    GlobalShortcut {
-        name: "regionSearch"
-        description: "Searches the selected region"
-        onPressed: root.search()
+    LazyLoader {
+        active: !!Quickshell.env("HYPRLAND_INSTANCE_SIGNATURE")
+        component: GlobalShortcut {
+            name: "regionSearch"
+            description: "Searches the selected region"
+            onPressed: root.search()
+        }
     }
-    GlobalShortcut {
-        name: "regionOcr"
-        description: "Recognizes text in the selected region"
-        onPressed: root.ocr()
+    LazyLoader {
+        active: !!Quickshell.env("HYPRLAND_INSTANCE_SIGNATURE")
+        component: GlobalShortcut {
+            name: "regionOcr"
+            description: "Recognizes text in the selected region"
+            onPressed: root.ocr()
+        }
     }
-    GlobalShortcut {
-        name: "regionRecord"
-        description: "Records the selected region"
-        onPressed: root.record()
+    LazyLoader {
+        active: !!Quickshell.env("HYPRLAND_INSTANCE_SIGNATURE")
+        component: GlobalShortcut {
+            name: "regionRecord"
+            description: "Records the selected region"
+            onPressed: root.record()
+        }
     }
-    GlobalShortcut {
-        name: "regionRecordWithSound"
-        description: "Records the selected region with sound"
-        onPressed: root.recordWithSound()
+    LazyLoader {
+        active: !!Quickshell.env("HYPRLAND_INSTANCE_SIGNATURE")
+        component: GlobalShortcut {
+            name: "regionRecordWithSound"
+            description: "Records the selected region with sound"
+            onPressed: root.recordWithSound()
+        }
     }
 }

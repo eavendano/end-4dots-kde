@@ -207,28 +207,37 @@ Scope {
         }
     }
 
-    GlobalShortcut {
-        name: "mediaControlsToggle"
-        description: "Toggles media controls on press"
+    LazyLoader {
+        active: !!Quickshell.env("HYPRLAND_INSTANCE_SIGNATURE")
+        component: GlobalShortcut {
+            name: "mediaControlsToggle"
+            description: "Toggles media controls on press"
 
-        onPressed: {
-            GlobalStates.mediaControlsOpen = !GlobalStates.mediaControlsOpen;
+            onPressed: {
+                GlobalStates.mediaControlsOpen = !GlobalStates.mediaControlsOpen;
+            }
         }
     }
-    GlobalShortcut {
-        name: "mediaControlsOpen"
-        description: "Opens media controls on press"
+    LazyLoader {
+        active: !!Quickshell.env("HYPRLAND_INSTANCE_SIGNATURE")
+        component: GlobalShortcut {
+            name: "mediaControlsOpen"
+            description: "Opens media controls on press"
 
-        onPressed: {
-            GlobalStates.mediaControlsOpen = true;
+            onPressed: {
+                GlobalStates.mediaControlsOpen = true;
+            }
         }
     }
-    GlobalShortcut {
-        name: "mediaControlsClose"
-        description: "Closes media controls on press"
+    LazyLoader {
+        active: !!Quickshell.env("HYPRLAND_INSTANCE_SIGNATURE")
+        component: GlobalShortcut {
+            name: "mediaControlsClose"
+            description: "Closes media controls on press"
 
-        onPressed: {
-            GlobalStates.mediaControlsOpen = false;
+            onPressed: {
+                GlobalStates.mediaControlsOpen = false;
+            }
         }
     }
 }

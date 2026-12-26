@@ -143,30 +143,39 @@ Scope { // Scope
         }
     }
 
-    GlobalShortcut {
-        name: "oskToggle"
-        description: "Toggles on screen keyboard on press"
+    LazyLoader {
+        active: !!Quickshell.env("HYPRLAND_INSTANCE_SIGNATURE")
+        component: GlobalShortcut {
+            name: "oskToggle"
+            description: "Toggles on screen keyboard on press"
 
-        onPressed: {
-            GlobalStates.oskOpen = !GlobalStates.oskOpen;
+            onPressed: {
+                GlobalStates.oskOpen = !GlobalStates.oskOpen;
+            }
         }
     }
 
-    GlobalShortcut {
-        name: "oskOpen"
-        description: "Opens on screen keyboard on press"
+    LazyLoader {
+        active: !!Quickshell.env("HYPRLAND_INSTANCE_SIGNATURE")
+        component: GlobalShortcut {
+            name: "oskOpen"
+            description: "Opens on screen keyboard on press"
 
-        onPressed: {
-            GlobalStates.oskOpen = true
+            onPressed: {
+                GlobalStates.oskOpen = true
+            }
         }
     }
 
-    GlobalShortcut {
-        name: "oskClose"
-        description: "Closes on screen keyboard on press"
+    LazyLoader {
+        active: !!Quickshell.env("HYPRLAND_INSTANCE_SIGNATURE")
+        component: GlobalShortcut {
+            name: "oskClose"
+            description: "Closes on screen keyboard on press"
 
-        onPressed: {
-            GlobalStates.oskOpen = false
+            onPressed: {
+                GlobalStates.oskOpen = false
+            }
         }
     }
 

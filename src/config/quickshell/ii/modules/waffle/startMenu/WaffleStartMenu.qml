@@ -100,54 +100,69 @@ Scope {
         }
     }
 
-    GlobalShortcut {
-        name: "searchToggle"
-        description: "Toggles search on press"
+    LazyLoader {
+        active: !!Quickshell.env("HYPRLAND_INSTANCE_SIGNATURE")
+        component: GlobalShortcut {
+            name: "searchToggle"
+            description: "Toggles search on press"
 
-        onPressed: {
-            GlobalStates.searchOpen = !GlobalStates.searchOpen;
-        }
-    }
-    GlobalShortcut {
-        name: "searchToggleRelease"
-        description: "Toggles search on release"
-
-        onPressed: {
-            GlobalStates.superReleaseMightTrigger = true;
-        }
-
-        onReleased: {
-            if (!GlobalStates.superReleaseMightTrigger) {
-                GlobalStates.superReleaseMightTrigger = true;
-                return;
+            onPressed: {
+                GlobalStates.searchOpen = !GlobalStates.searchOpen;
             }
-            GlobalStates.searchOpen = !GlobalStates.searchOpen;
         }
     }
-    GlobalShortcut {
-        name: "searchToggleReleaseInterrupt"
-        description: "Interrupts possibility of search being toggled on release. " + "This is necessary because GlobalShortcut.onReleased in quickshell triggers whether or not you press something else while holding the key. " + "To make sure this works consistently, use binditn = MODKEYS, catchall in an automatically triggered submap that includes everything."
+    LazyLoader {
+        active: !!Quickshell.env("HYPRLAND_INSTANCE_SIGNATURE")
+        component: GlobalShortcut {
+            name: "searchToggleRelease"
+            description: "Toggles search on release"
 
-        onPressed: {
-            GlobalStates.superReleaseMightTrigger = false;
+            onPressed: {
+                GlobalStates.superReleaseMightTrigger = true;
+            }
+
+            onReleased: {
+                if (!GlobalStates.superReleaseMightTrigger) {
+                    GlobalStates.superReleaseMightTrigger = true;
+                    return;
+                }
+                GlobalStates.searchOpen = !GlobalStates.searchOpen;
+            }
+        }
+    }
+    LazyLoader {
+        active: !!Quickshell.env("HYPRLAND_INSTANCE_SIGNATURE")
+        component: GlobalShortcut {
+            name: "searchToggleReleaseInterrupt"
+            description: "Interrupts possibility of search being toggled on release. " + "This is necessary because GlobalShortcut.onReleased in quickshell triggers whether or not you press something else while holding the key. " + "To make sure this works consistently, use binditn = MODKEYS, catchall in an automatically triggered submap that includes everything."
+
+            onPressed: {
+                GlobalStates.superReleaseMightTrigger = false;
+            }
         }
     }
 
-    GlobalShortcut {
-        name: "overviewClipboardToggle"
-        description: "Toggle clipboard query on overview widget"
+    LazyLoader {
+        active: !!Quickshell.env("HYPRLAND_INSTANCE_SIGNATURE")
+        component: GlobalShortcut {
+            name: "overviewClipboardToggle"
+            description: "Toggle clipboard query on overview widget"
 
-        onPressed: {
-            root.toggleClipboard();
+            onPressed: {
+                root.toggleClipboard();
+            }
         }
     }
 
-    GlobalShortcut {
-        name: "overviewEmojiToggle"
-        description: "Toggle emoji query on overview widget"
+    LazyLoader {
+        active: !!Quickshell.env("HYPRLAND_INSTANCE_SIGNATURE")
+        component: GlobalShortcut {
+            name: "overviewEmojiToggle"
+            description: "Toggle emoji query on overview widget"
 
-        onPressed: {
-            root.toggleEmojis();
+            onPressed: {
+                root.toggleEmojis();
+            }
         }
     }
 }

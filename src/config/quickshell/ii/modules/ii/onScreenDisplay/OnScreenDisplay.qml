@@ -222,20 +222,26 @@ Scope {
             GlobalStates.osdVolumeOpen = !GlobalStates.osdVolumeOpen;
         }
     }
-    GlobalShortcut {
-        name: "osdVolumeTrigger"
-        description: "Triggers volume OSD on press"
+    LazyLoader {
+        active: !!Quickshell.env("HYPRLAND_INSTANCE_SIGNATURE")
+        component: GlobalShortcut {
+            name: "osdVolumeTrigger"
+            description: "Triggers volume OSD on press"
 
-        onPressed: {
-            root.triggerOsd();
+            onPressed: {
+                root.triggerOsd();
+            }
         }
     }
-    GlobalShortcut {
-        name: "osdVolumeHide"
-        description: "Hides volume OSD on press"
+    LazyLoader {
+        active: !!Quickshell.env("HYPRLAND_INSTANCE_SIGNATURE")
+        component: GlobalShortcut {
+            name: "osdVolumeHide"
+            description: "Hides volume OSD on press"
 
-        onPressed: {
-            GlobalStates.osdVolumeOpen = false;
+            onPressed: {
+                GlobalStates.osdVolumeOpen = false;
+            }
         }
     }
 }

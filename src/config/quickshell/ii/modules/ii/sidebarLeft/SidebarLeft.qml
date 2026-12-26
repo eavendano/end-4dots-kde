@@ -226,39 +226,51 @@ Scope { // Scope
         }
     }
 
-    GlobalShortcut {
-        name: "sidebarLeftToggle"
-        description: "Toggles left sidebar on press"
+    LazyLoader {
+        active: !!Quickshell.env("HYPRLAND_INSTANCE_SIGNATURE")
+        component: GlobalShortcut {
+            name: "sidebarLeftToggle"
+            description: "Toggles left sidebar on press"
 
-        onPressed: {
-            GlobalStates.sidebarLeftOpen = !GlobalStates.sidebarLeftOpen;
+            onPressed: {
+                GlobalStates.sidebarLeftOpen = !GlobalStates.sidebarLeftOpen;
+            }
         }
     }
 
-    GlobalShortcut {
-        name: "sidebarLeftOpen"
-        description: "Opens left sidebar on press"
+    LazyLoader {
+        active: !!Quickshell.env("HYPRLAND_INSTANCE_SIGNATURE")
+        component: GlobalShortcut {
+            name: "sidebarLeftOpen"
+            description: "Opens left sidebar on press"
 
-        onPressed: {
-            GlobalStates.sidebarLeftOpen = true;
+            onPressed: {
+                GlobalStates.sidebarLeftOpen = true;
+            }
         }
     }
 
-    GlobalShortcut {
-        name: "sidebarLeftClose"
-        description: "Closes left sidebar on press"
+    LazyLoader {
+        active: !!Quickshell.env("HYPRLAND_INSTANCE_SIGNATURE")
+        component: GlobalShortcut {
+            name: "sidebarLeftClose"
+            description: "Closes left sidebar on press"
 
-        onPressed: {
-            GlobalStates.sidebarLeftOpen = false;
+            onPressed: {
+                GlobalStates.sidebarLeftOpen = false;
+            }
         }
     }
 
-    GlobalShortcut {
-        name: "sidebarLeftToggleDetach"
-        description: "Detach left sidebar into a window/Attach it back"
+    LazyLoader {
+        active: !!Quickshell.env("HYPRLAND_INSTANCE_SIGNATURE")
+        component: GlobalShortcut {
+            name: "sidebarLeftToggleDetach"
+            description: "Detach left sidebar into a window/Attach it back"
 
-        onPressed: {
-            root.detach = !root.detach;
+            onPressed: {
+                root.detach = !root.detach;
+            }
         }
     }
 

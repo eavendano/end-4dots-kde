@@ -78,12 +78,15 @@ Singleton {
         Quickshell.execDetached([Directories.wallpaperSwitchScriptPath, "--mode", currentlyDark ? "light" : "dark", "--noswitch"]);
     }
 
-    GlobalShortcut {
-        name: "toggleLightDark"
-        description: "Toggles between dark theme and light theme"
+    LazyLoader {
+        active: !!Quickshell.env("HYPRLAND_INSTANCE_SIGNATURE")
+        component: GlobalShortcut {
+            name: "toggleLightDark"
+            description: "Toggles between dark theme and light theme"
 
-        onPressed: {
-            root.toggleLightDark();
+            onPressed: {
+                root.toggleLightDark();
+            }
         }
     }
 

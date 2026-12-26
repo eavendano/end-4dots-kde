@@ -150,10 +150,13 @@ Scope {
         }
     }
 
-    GlobalShortcut {
-        name: "osdTrigger"
-        description: "Triggers OSD display"
+    LazyLoader {
+        active: !!Quickshell.env("HYPRLAND_INSTANCE_SIGNATURE")
+        component: GlobalShortcut {
+            name: "osdTrigger"
+            description: "Triggers OSD display"
 
-        onPressed: root.trigger()
+            onPressed: root.trigger()
+        }
     }
 }

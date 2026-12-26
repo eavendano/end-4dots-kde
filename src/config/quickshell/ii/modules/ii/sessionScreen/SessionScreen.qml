@@ -310,30 +310,39 @@ Scope {
         }
     }
 
-    GlobalShortcut {
-        name: "sessionToggle"
-        description: "Toggles session screen on press"
+    LazyLoader {
+        active: !!Quickshell.env("HYPRLAND_INSTANCE_SIGNATURE")
+        component: GlobalShortcut {
+            name: "sessionToggle"
+            description: "Toggles session screen on press"
 
-        onPressed: {
-            GlobalStates.sessionOpen = !GlobalStates.sessionOpen;
+            onPressed: {
+                GlobalStates.sessionOpen = !GlobalStates.sessionOpen;
+            }
         }
     }
 
-    GlobalShortcut {
-        name: "sessionOpen"
-        description: "Opens session screen on press"
+    LazyLoader {
+        active: !!Quickshell.env("HYPRLAND_INSTANCE_SIGNATURE")
+        component: GlobalShortcut {
+            name: "sessionOpen"
+            description: "Opens session screen on press"
 
-        onPressed: {
-            GlobalStates.sessionOpen = true;
+            onPressed: {
+                GlobalStates.sessionOpen = true;
+            }
         }
     }
 
-    GlobalShortcut {
-        name: "sessionClose"
-        description: "Closes session screen on press"
+    LazyLoader {
+        active: !!Quickshell.env("HYPRLAND_INSTANCE_SIGNATURE")
+        component: GlobalShortcut {
+            name: "sessionClose"
+            description: "Closes session screen on press"
 
-        onPressed: {
-            GlobalStates.sessionOpen = false;
+            onPressed: {
+                GlobalStates.sessionOpen = false;
+            }
         }
     }
 }

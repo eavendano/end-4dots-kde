@@ -67,11 +67,14 @@ ShellRoot {
         }
     }
 
-    GlobalShortcut {
-        name: "panelFamilyCycle"
-        description: "Cycles panel family"
+    LazyLoader {
+        active: !!Quickshell.env("HYPRLAND_INSTANCE_SIGNATURE")
+        component: GlobalShortcut {
+            name: "panelFamilyCycle"
+            description: "Cycles panel family"
 
-        onPressed: root.cyclePanelFamily()
+            onPressed: root.cyclePanelFamily()
+        }
     }
 }
 

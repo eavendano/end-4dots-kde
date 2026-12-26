@@ -76,10 +76,13 @@ Scope {
         }
     }
 
-    GlobalShortcut {
-        name: "sidebarRightToggle"
-        description: "Toggles notification center on press"
+    LazyLoader {
+        active: !!Quickshell.env("HYPRLAND_INSTANCE_SIGNATURE")
+        component: GlobalShortcut {
+            name: "sidebarRightToggle"
+            description: "Toggles notification center on press"
 
-        onPressed: root.toggleOpen();
+            onPressed: root.toggleOpen();
+        }
     }
 }

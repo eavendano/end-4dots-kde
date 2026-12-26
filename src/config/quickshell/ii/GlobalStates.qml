@@ -38,15 +38,18 @@ Singleton {
         }
     }
 
-    GlobalShortcut {
-        name: "workspaceNumber"
-        description: "Hold to show workspace numbers, release to show icons"
+    LazyLoader {
+        active: !!Quickshell.env("HYPRLAND_INSTANCE_SIGNATURE")
+        component: GlobalShortcut {
+            name: "workspaceNumber"
+            description: "Hold to show workspace numbers, release to show icons"
 
-        onPressed: {
-            root.superDown = true
-        }
-        onReleased: {
-            root.superDown = false
+            onPressed: {
+                root.superDown = true
+            }
+            onReleased: {
+                root.superDown = false
+            }
         }
     }
 }

@@ -88,28 +88,37 @@ Scope {
         }
     }
 
-    GlobalShortcut {
-        name: "sidebarRightToggle"
-        description: "Toggles right sidebar on press"
+    LazyLoader {
+        active: !!Quickshell.env("HYPRLAND_INSTANCE_SIGNATURE")
+        component: GlobalShortcut {
+            name: "sidebarRightToggle"
+            description: "Toggles right sidebar on press"
 
-        onPressed: {
-            GlobalStates.sidebarRightOpen = !GlobalStates.sidebarRightOpen;
+            onPressed: {
+                GlobalStates.sidebarRightOpen = !GlobalStates.sidebarRightOpen;
+            }
         }
     }
-    GlobalShortcut {
-        name: "sidebarRightOpen"
-        description: "Opens right sidebar on press"
+    LazyLoader {
+        active: !!Quickshell.env("HYPRLAND_INSTANCE_SIGNATURE")
+        component: GlobalShortcut {
+            name: "sidebarRightOpen"
+            description: "Opens right sidebar on press"
 
-        onPressed: {
-            GlobalStates.sidebarRightOpen = true;
+            onPressed: {
+                GlobalStates.sidebarRightOpen = true;
+            }
         }
     }
-    GlobalShortcut {
-        name: "sidebarRightClose"
-        description: "Closes right sidebar on press"
+    LazyLoader {
+        active: !!Quickshell.env("HYPRLAND_INSTANCE_SIGNATURE")
+        component: GlobalShortcut {
+            name: "sidebarRightClose"
+            description: "Closes right sidebar on press"
 
-        onPressed: {
-            GlobalStates.sidebarRightOpen = false;
+            onPressed: {
+                GlobalStates.sidebarRightOpen = false;
+            }
         }
     }
 }

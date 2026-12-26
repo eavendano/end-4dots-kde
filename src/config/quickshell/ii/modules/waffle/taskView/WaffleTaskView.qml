@@ -99,12 +99,15 @@ Scope {
         }
     }
 
-    GlobalShortcut {
-        name: "overviewWorkspacesToggle"
-        description: "Toggles overview on press"
+    LazyLoader {
+        active: !!Quickshell.env("HYPRLAND_INSTANCE_SIGNATURE")
+        component: GlobalShortcut {
+            name: "overviewWorkspacesToggle"
+            description: "Toggles overview on press"
 
-        onPressed: {
-            GlobalStates.overviewOpen = !GlobalStates.overviewOpen;
+            onPressed: {
+                GlobalStates.overviewOpen = !GlobalStates.overviewOpen;
+            }
         }
     }
 }

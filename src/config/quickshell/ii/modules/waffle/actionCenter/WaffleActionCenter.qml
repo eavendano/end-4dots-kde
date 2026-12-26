@@ -78,11 +78,14 @@ Scope {
         }
     }
 
-    GlobalShortcut {
-        name: "sidebarLeftToggle"
-        description: "Toggles left sidebar on press"
+    LazyLoader {
+        active: !!Quickshell.env("HYPRLAND_INSTANCE_SIGNATURE")
+        component: GlobalShortcut {
+            name: "sidebarLeftToggle"
+            description: "Toggles left sidebar on press"
 
-        onPressed: root.toggleOpen()
+            onPressed: root.toggleOpen()
+        }
     }
 
     IpcHandler {
@@ -93,12 +96,15 @@ Scope {
         }
     }
 
-    GlobalShortcut {
-        name: "mediaControlsToggle"
-        description: "Toggles media controls on press"
+    LazyLoader {
+        active: !!Quickshell.env("HYPRLAND_INSTANCE_SIGNATURE")
+        component: GlobalShortcut {
+            name: "mediaControlsToggle"
+            description: "Toggles media controls on press"
 
-        onPressed: {
-            GlobalStates.sidebarLeftOpen = !GlobalStates.sidebarLeftOpen;
+            onPressed: {
+                GlobalStates.sidebarLeftOpen = !GlobalStates.sidebarLeftOpen;
+            }
         }
     }
 }

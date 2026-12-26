@@ -81,19 +81,25 @@ Scope {
         }
     }
 
-    GlobalShortcut {
-        name: "wallpaperSelectorToggle"
-        description: "Toggle wallpaper selector"
-        onPressed: {
-            root.toggleWallpaperSelector();
+    LazyLoader {
+        active: !!Quickshell.env("HYPRLAND_INSTANCE_SIGNATURE")
+        component: GlobalShortcut {
+            name: "wallpaperSelectorToggle"
+            description: "Toggle wallpaper selector"
+            onPressed: {
+                root.toggleWallpaperSelector();
+            }
         }
     }
 
-    GlobalShortcut {
-        name: "wallpaperSelectorRandom"
-        description: "Select random wallpaper in current folder"
-        onPressed: {
-            Wallpapers.randomFromCurrentFolder();
+    LazyLoader {
+        active: !!Quickshell.env("HYPRLAND_INSTANCE_SIGNATURE")
+        component: GlobalShortcut {
+            name: "wallpaperSelectorRandom"
+            description: "Select random wallpaper in current folder"
+            onPressed: {
+                Wallpapers.randomFromCurrentFolder();
+            }
         }
     }
 }

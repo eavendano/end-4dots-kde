@@ -48,9 +48,12 @@ Scope {
         }
     }
 
-    GlobalShortcut {
-        name: "screenTranslate"
-        description: "Translates screen content"
-        onPressed: root.translate()
+    LazyLoader {
+        active: !!Quickshell.env("HYPRLAND_INSTANCE_SIGNATURE")
+        component: GlobalShortcut {
+            name: "screenTranslate"
+            description: "Translates screen content"
+            onPressed: root.translate()
+        }
     }
 }

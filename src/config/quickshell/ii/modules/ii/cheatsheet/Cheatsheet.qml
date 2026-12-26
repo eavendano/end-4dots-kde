@@ -194,30 +194,39 @@ Scope { // Scope
         }
     }
 
-    GlobalShortcut {
-        name: "cheatsheetToggle"
-        description: "Toggles cheatsheet on press"
+    LazyLoader {
+        active: !!Quickshell.env("HYPRLAND_INSTANCE_SIGNATURE")
+        component: GlobalShortcut {
+            name: "cheatsheetToggle"
+            description: "Toggles cheatsheet on press"
 
-        onPressed: {
-            cheatsheetLoader.active = !cheatsheetLoader.active;
+            onPressed: {
+                cheatsheetLoader.active = !cheatsheetLoader.active;
+            }
         }
     }
 
-    GlobalShortcut {
-        name: "cheatsheetOpen"
-        description: "Opens cheatsheet on press"
+    LazyLoader {
+        active: !!Quickshell.env("HYPRLAND_INSTANCE_SIGNATURE")
+        component: GlobalShortcut {
+            name: "cheatsheetOpen"
+            description: "Opens cheatsheet on press"
 
-        onPressed: {
-            cheatsheetLoader.active = true;
+            onPressed: {
+                cheatsheetLoader.active = true;
+            }
         }
     }
 
-    GlobalShortcut {
-        name: "cheatsheetClose"
-        description: "Closes cheatsheet on press"
+    LazyLoader {
+        active: !!Quickshell.env("HYPRLAND_INSTANCE_SIGNATURE")
+        component: GlobalShortcut {
+            name: "cheatsheetClose"
+            description: "Closes cheatsheet on press"
 
-        onPressed: {
-            cheatsheetLoader.active = false;
+            onPressed: {
+                cheatsheetLoader.active = false;
+            }
         }
     }
 }

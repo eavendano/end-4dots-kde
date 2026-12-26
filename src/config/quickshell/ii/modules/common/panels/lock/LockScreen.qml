@@ -111,22 +111,28 @@ Scope {
         }
     }
 
-    GlobalShortcut {
-        name: "lock"
-        description: "Locks the screen"
+    LazyLoader {
+        active: !!Quickshell.env("HYPRLAND_INSTANCE_SIGNATURE")
+        component: GlobalShortcut {
+            name: "lock"
+            description: "Locks the screen"
 
-        onPressed: {
-            root.lock()
+            onPressed: {
+                root.lock()
+            }
         }
     }
 
-    GlobalShortcut {
-        name: "lockFocus"
-        description: "Re-focuses the lock screen. This is because Hyprland after waking up for whatever reason"
-            + "decides to keyboard-unfocus the lock screen"
+    LazyLoader {
+        active: !!Quickshell.env("HYPRLAND_INSTANCE_SIGNATURE")
+        component: GlobalShortcut {
+            name: "lockFocus"
+            description: "Re-focuses the lock screen. This is because Hyprland after waking up for whatever reason"
+                + "decides to keyboard-unfocus the lock screen"
 
-        onPressed: {
-            lockContext.shouldReFocus();
+            onPressed: {
+                lockContext.shouldReFocus();
+            }
         }
     }
 

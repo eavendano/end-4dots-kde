@@ -47,18 +47,22 @@ Singleton {
     // Internals
 
     function updateWindowList() {
+        if (!Quickshell.env("HYPRLAND_INSTANCE_SIGNATURE")) return;
         getClients.running = true;
     }
 
     function updateLayers() {
+        if (!Quickshell.env("HYPRLAND_INSTANCE_SIGNATURE")) return;
         getLayers.running = true;
     }
 
     function updateMonitors() {
+        if (!Quickshell.env("HYPRLAND_INSTANCE_SIGNATURE")) return;
         getMonitors.running = true;
     }
 
     function updateWorkspaces() {
+        if (!Quickshell.env("HYPRLAND_INSTANCE_SIGNATURE")) return;
         getWorkspaces.running = true;
         getActiveWorkspace.running = true;
     }

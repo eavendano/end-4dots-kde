@@ -236,30 +236,39 @@ Scope {
         }
     }
 
-    GlobalShortcut {
-        name: "barToggle"
-        description: "Toggles bar on press"
+    LazyLoader {
+        active: !!Quickshell.env("HYPRLAND_INSTANCE_SIGNATURE")
+        component: GlobalShortcut {
+            name: "barToggle"
+            description: "Toggles bar on press"
 
-        onPressed: {
-            GlobalStates.barOpen = !GlobalStates.barOpen;
+            onPressed: {
+                GlobalStates.barOpen = !GlobalStates.barOpen;
+            }
         }
     }
 
-    GlobalShortcut {
-        name: "barOpen"
-        description: "Opens bar on press"
+    LazyLoader {
+        active: !!Quickshell.env("HYPRLAND_INSTANCE_SIGNATURE")
+        component: GlobalShortcut {
+            name: "barOpen"
+            description: "Opens bar on press"
 
-        onPressed: {
-            GlobalStates.barOpen = true;
+            onPressed: {
+                GlobalStates.barOpen = true;
+            }
         }
     }
 
-    GlobalShortcut {
-        name: "barClose"
-        description: "Closes bar on press"
+    LazyLoader {
+        active: !!Quickshell.env("HYPRLAND_INSTANCE_SIGNATURE")
+        component: GlobalShortcut {
+            name: "barClose"
+            description: "Closes bar on press"
 
-        onPressed: {
-            GlobalStates.barOpen = false;
+            onPressed: {
+                GlobalStates.barOpen = false;
+            }
         }
     }
 }

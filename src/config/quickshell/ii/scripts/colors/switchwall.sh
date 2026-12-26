@@ -13,6 +13,63 @@ MATUGEN_DIR="$XDG_CONFIG_HOME/matugen"
 ILLOGICAL_IMPULSE_VIRTUAL_ENV="$XDG_STATE_HOME/quickshell/.venv"
 export PATH="$HOME/.local/bin:$PATH"
 terminalscheme="$SCRIPT_DIR/terminal/scheme-base.json"
+# Personal KDE profile: keep the upstream path when this profile isn't present.
+profile="$SCRIPT_DIR/../../../../matugen/config-kde.toml"
+if [[ -f "$profile" ]]; then
+    set -euo pipefail
+    img=""
+    keep=0
+    accent=""
+    while (( $# )); do
+        case "$1" in
+            --mode|--type) shift 2 ;;
+            --noswitch) keep=1; shift ;;
+            --image) img="$2"; shift 2 ;;
+            --color) accent="${2:-clear}"; shift; if (( $# )); then shift; fi ;;
+            --*) echo "Unsupported option: $1" >&2; exit 2 ;;
+            *) img="$1"; shift ;;
+        esac
+    done
+    out="$HOME/.local/state/quickshell/user/generated"
+    mkdir -p "$out"
+    exec 9>"$out/.ii-palette.lock"
+    flock 9
+    if [[ -n "$accent" && "$accent" != clear ]]; then
+        [[ "$accent" =~ ^#?[a-fA-F0-9]{6}$ ]] || exit 2
+        source_args=(color hex "#${accent#\#}")
+        keep=1
+    else
+        if (( keep )) || [[ -n "$accent" ]]; then
+            img=$(jq -er '.background.wallpaperPath' "$SHELL_CONFIG_FILE")
+            keep=1
+        elif [[ -z "$img" ]]; then
+            img=$(kdialog --getopenfilename . --title 'Wallpaper') || exit 0
+        fi
+        img="${img#file://}"
+        [[ -f "$img" ]] || { echo "Wallpaper not found: $img" >&2; exit 1; }
+        source_args=(image "$img")
+    fi
+    tmp=$(mktemp -d "$out/.ii-theme.XXXXXXXX")
+    cfg=""
+    trap 'rm -rf -- "$tmp"; if [[ -n "$cfg" ]]; then rm -f -- "$cfg"; fi' EXIT
+    if (( ! keep )); then
+        cfg=$(mktemp "$SHELL_CONFIG_FILE.XXXXXXXX")
+        jq -e --arg image "$img" '.background.wallpaperPath = $image' "$SHELL_CONFIG_FILE" > "$cfg"
+    fi
+    if jq -e '.appearance.wallpaperTheming.enableAppsAndShell != false' "$SHELL_CONFIG_FILE" >/dev/null; then
+        # Use only the fork's M3 template. Stage and validate before publishing.
+        printf '[config]\nversion_check = false\n[templates.m3colors]\ninput_path = "%s"\noutput_path = "%s"\n' \
+            "$(realpath "$SCRIPT_DIR/../../../../matugen/templates/colors.json")" "$tmp/colors.json" > "$tmp/config.toml"
+        matugen "${source_args[@]}" -m dark -c "$tmp/config.toml"
+        jq -e '[.background,.primary,.on_background] | all(test("^#[0-9a-fA-F]{6}$"))' "$tmp/colors.json" >/dev/null
+        mv "$tmp/colors.json" "$out/colors.json"
+    fi
+    if [[ -n "$cfg" ]]; then
+        mv "$cfg" "$SHELL_CONFIG_FILE"
+        cfg=""
+    fi
+    exit 0
+fi
 
 handle_kde_material_you_colors() {
     # Check if Qt app theming is enabled in config
